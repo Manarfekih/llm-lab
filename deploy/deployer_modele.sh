@@ -3,7 +3,7 @@
 # Lancé par le pipeline (job deploy), depuis la racine du dépôt, sur l'instance.
 set -euo pipefail
 
-source deploy/modele.env
+source "${1:-deploy/modele.env}" 
 LLM_DIR=${LLM_DIR:-/opt/llm}
 DEPOT=$(pwd)
 NOM="$MODEL_NOM:$MODEL_VERSION"
