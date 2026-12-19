@@ -30,9 +30,10 @@ aws ecr describe-repositories --query "repositories[].repositoryName" --output t
 
 The account identity command returned the active account. The `llm-lab` stack did not exist at that point, and no ECR repository was listed, confirming that the environment was ready to be recreated.
 
-![CloudShell checks before rebuilding the environment](RENDU-assets/evidence-01.png)
+<img src="RENDU-assets/evidence-01.png" alt="CloudShell checks before rebuilding the environment" width="600">
 
 *Figure 1. CloudShell checks before rebuilding the environment*
+
 ## 2. Lab 4 — Infrastructure with CloudFormation
 
 ### 2.1 Why does the template not create IAM roles?
@@ -50,12 +51,14 @@ The AWS Learner Lab provides a predefined IAM instance profile named `LabInstanc
 
 ### 2.4 Deployment evidence
 
-![CloudFormation stack output showing the application URL](RENDU-assets/evidence-02.png)
+<img src="RENDU-assets/evidence-02.png" alt="CloudFormation stack output showing the application URL" width="600">
 
 *Figure 2. CloudFormation stack output showing the application URL*
-![The deployed assistant interface answering a question](RENDU-assets/evidence-03.png)
+
+<img src="RENDU-assets/evidence-03.png" alt="The deployed assistant interface answering a question" width="600">
 
 *Figure 3. The deployed assistant interface answering a question*
+
 ## 3. Lab 5 — CI/CD pipeline
 
 The GitHub Actions workflow contains two main stages:
@@ -67,18 +70,22 @@ The GitHub Actions workflow contains two main stages:
 
 The pipeline was activated and its successful execution was checked. I also introduced an intentional test failure to verify that deployment is blocked when tests fail, then corrected the issue and confirmed that the pipeline returned to green.
 
-![Successful CI and deployment jobs](RENDU-assets/evidence-04.png)
+<img src="RENDU-assets/evidence-04.png" alt="Successful CI and deployment jobs" width="600">
 
 *Figure 4. Successful CI and deployment jobs*
-![GitHub Actions workflow history showing failed and successful runs](RENDU-assets/evidence-05.png)
+
+<img src="RENDU-assets/evidence-05.png" alt="GitHub Actions workflow history showing failed and successful runs" width="600">
 
 *Figure 5. GitHub Actions workflow history showing failed and successful runs*
-![Intentional test failure: the test job fails and deployment is skipped](RENDU-assets/evidence-06.png)
+
+<img src="RENDU-assets/evidence-06.png" alt="Intentional test failure: the test job fails and deployment is skipped" width="600">
 
 *Figure 6. Intentional test failure: the test job fails and deployment is skipped*
-![Corrected change: the pipeline succeeds and deployment runs](RENDU-assets/evidence-07.png)
+
+<img src="RENDU-assets/evidence-07.png" alt="Corrected change: the pipeline succeeds and deployment runs" width="600">
 
 *Figure 7. Corrected change: the pipeline succeeds and deployment runs*
+
 ### 3.2 Why not store Learner Lab AWS credentials in GitHub Secrets?
 
 Learner Lab credentials are temporary and expire. Storing them in GitHub Secrets creates a security risk. Instead, the EC2 instance uses its IAM role through `LabInstanceProfile` to access AWS without manually storing credentials.
@@ -93,12 +100,14 @@ The pipeline might report a successful deployment because the Docker commands co
 
 The original model was asked: **“What is the address of the Polytechnic School of Sousse?”** The test demonstrated that a general model could provide an incorrect or unsupported address. The assistant's response was then compared before and after specialization.
 
-![Original model response to the address question](RENDU-assets/evidence-08.png)
+<img src="RENDU-assets/evidence-08.png" alt="Original model response to the address question" width="600">
 
 *Figure 8. Original model response to the address question*
-![Specialized assistant response to the address question](RENDU-assets/evidence-09.png)
+
+<img src="RENDU-assets/evidence-09.png" alt="Specialized assistant response to the address question" width="600">
 
 *Figure 9. Specialized assistant response to the address question*
+
 ### 4.2 Evaluation results
 
 | Model | Average recall | Answers scoring above 80% |
@@ -106,15 +115,18 @@ The original model was asked: **“What is the address of the Polytechnic School
 | `llama3.2:3b` | 41.8% | 0/5 |
 | `eps-assistant` | 100% | 5/5 |
 
-![Evaluation output comparing the base model and the fine-tuned model](RENDU-assets/evidence-10.png)
+<img src="RENDU-assets/evidence-10.png" alt="Evaluation output comparing the base model and the fine-tuned model" width="600">
 
 *Figure 10. Evaluation output comparing the base model and the fine-tuned model*
+
 ### 4.3 Synthesis questions
 
-**1. Why evaluate using formulations different from those used in training?**  
+**1. Why evaluate using formulations different from those used in training?**
+
 To check whether the model can generalize and understand new questions, rather than simply memorize training examples.
 
-**2. Why is the fine-tuned model still around 2 GB and responding at a similar speed?**  
+**2. Why is the fine-tuned model still around 2 GB and responding at a similar speed?**
+
 LoRA fine-tunes only a small part of the model. The base model architecture and size remain almost unchanged, so storage requirements and inference speed are similar.
 
 **3. Where are the model and model selection stored? What happens if CloudFormation is recreated?**
@@ -126,35 +138,42 @@ LoRA fine-tunes only a small part of the model. The base model architecture and 
 
 If the CloudFormation stack is recreated with a new EC2 instance, the locally stored model and `.env` configuration may be lost. They must be downloaded and configured again.
 
-**4. How can fees be updated without retraining the model?**  
+**4. How can fees be updated without retraining the model?**
+
 Use Document Search (DS): store the latest official fee document and retrieve the relevant information whenever a user asks about fees. The model can then answer using the updated document without retraining.
 
 ## 5. Lab 7 — Retrieval-Augmented Generation (RAG)
 
 ### 5.1 Understanding retrieval
 
-**What mathematical operation measures the proximity between a question and a passage?**  
+**What mathematical operation measures the proximity between a question and a passage?**
+
 The application calculates cosine similarity using the dot product. Because the embeddings are normalized by `normaliser()`, the dot product measures how similar the question and each paragraph are in meaning.
 
-**Where are the retrieved passages added to the messages sent to the model?**  
+**Where are the retrieved passages added to the messages sent to the model?**
+
 In the `chat` function. The retrieved passages are added to the system prompt before the messages are sent to Ollama.
 
-**What happens if no passage crosses the threshold?**  
+**What happens if no passage crosses the threshold?**
+
 The configured threshold is `RAG_SEUIL = 0.45`. If no passage reaches it, the sources list remains empty. Therefore, `consigne(sources)` is not added, and the model answers using its general knowledge without retrieved documents.
 
-![Cosine-similarity calculation using normalized embeddings](RENDU-assets/evidence-11.png)
+<img src="RENDU-assets/evidence-11.png" alt="Cosine-similarity calculation using normalized embeddings" width="600">
 
 *Figure 11. Cosine-similarity calculation using normalized embeddings*
-![Retrieved passages are added to the system prompt](RENDU-assets/evidence-12.png)
+
+<img src="RENDU-assets/evidence-12.png" alt="Retrieved passages are added to the system prompt" width="600">
 
 *Figure 12. Retrieved passages are added to the system prompt*
+
 ### 5.2 Chat with the augmented assistant
 
 The assistant returns answers together with a `Sources` line identifying the retrieved knowledge passages.
 
-![Conversation with the RAG-enabled assistant and its source citations](RENDU-assets/evidence-13.png)
+<img src="RENDU-assets/evidence-13.png" alt="Conversation with the RAG-enabled assistant and its source citations" width="600">
 
 *Figure 13. Conversation with the RAG-enabled assistant and its source citations*
+
 ### 5.3 Compare RAG with fine-tuning
 
 | Model | RAG | Average recall | Answers above 80% |
@@ -166,24 +185,28 @@ The assistant returns answers together with a `Sources` line identifying the ret
 
 For the original model, RAG increased average recall from 34.5% to 80.6%. For the fine-tuned model, performance was already very strong without RAG (100%); adding RAG gave 98.9%, almost the same result. RAG increased response time for both models. For `llama3.2:3b`, the recorded times were 23 seconds with RAG and 16 seconds without RAG.
 
-![Evaluation output for llama3.2:3b with and without RAG](RENDU-assets/evidence-14.png)
+<img src="RENDU-assets/evidence-14.png" alt="Evaluation output for llama3.2:3b with and without RAG" width="600">
 
 *Figure 14. Evaluation output for llama3.2:3b with and without RAG*
-![Evaluation output for eps-assistant with and without RAG](RENDU-assets/evidence-15.png)
+
+<img src="RENDU-assets/evidence-15.png" alt="Evaluation output for eps-assistant with and without RAG" width="600">
 
 *Figure 15. Evaluation output for eps-assistant with and without RAG*
+
 **Conclusion:** RAG greatly improves the original model's knowledge of the school, while fine-tuning already provides strong results on this test.
 
 ### 5.4 Update knowledge without retraining
 
 Before updating the knowledge base, I asked: **“When is the TEF Canada session organized at the school?”** The assistant did not have the required date in its knowledge and could not provide it reliably. I then added the event information to the knowledge document and committed the change. After deployment, the assistant could retrieve and cite the new information.
 
-![TEF Canada question before updating the knowledge base](RENDU-assets/evidence-16.png)
+<img src="RENDU-assets/evidence-16.png" alt="TEF Canada question before updating the knowledge base" width="600">
 
 *Figure 16. TEF Canada question before updating the knowledge base*
-![Assistant response after updating the knowledge base](RENDU-assets/evidence-17.png)
+
+<img src="RENDU-assets/evidence-17.png" alt="Assistant response after updating the knowledge base" width="600">
 
 *Figure 17. Assistant response after updating the knowledge base*
+
 ### 5.5 Lab 7 summary questions
 
 **1. Compare fine-tuning and RAG. What happens when tuition fees change? Which one allows source citations?**
@@ -213,9 +236,10 @@ An LLM can still hallucinate and use its general knowledge when the retrieved do
 
 An S3 bucket was created for model storage, and bucket versioning was enabled. The model files are stored separately from the Git repository because each model is large (approximately 1.9 GB).
 
-![S3 bucket versioning enabled](RENDU-assets/evidence-18.png)
+<img src="RENDU-assets/evidence-18.png" alt="S3 bucket versioning enabled" width="600">
 
 *Figure 18. S3 bucket versioning enabled*
+
 ### 6.2 Publish v1 in the registry
 
 The fine-tuned model was uploaded to the following S3 location:
@@ -230,16 +254,18 @@ The SHA-256 checksum recorded for this file was:
 08cf3dd18ab37ae4392fb490059ac1f1e30cf8935749f8a8d4a341b1cbf86d36
 ```
 
-![Uploading the v1 model to the S3 registry](RENDU-assets/evidence-19.png)
+<img src="RENDU-assets/evidence-19.png" alt="Uploading the v1 model to the S3 registry" width="600">
 
 *Figure 19. Uploading the v1 model to the S3 registry*
+
 ### 6.3 Deployment script and pipeline integration
 
 The deployment script reads the model configuration, checks whether the requested model already exists in Ollama, downloads it from S3 if needed, verifies its SHA-256 checksum, imports it into Ollama, and updates the EC2 `.env` configuration. The GitHub Actions deployment pipeline runs this script as part of deployment.
 
-![Pipeline log showing the model download, checksum verification, and import](RENDU-assets/evidence-20.png)
+<img src="RENDU-assets/evidence-20.png" alt="Pipeline log showing the model download, checksum verification, and import" width="600">
 
 *Figure 20. Pipeline log showing the model download, checksum verification, and import*
+
 ### 6.4 Synthesis questions
 
 **1. Why doesn't the script download the model if it already exists in Ollama? What benefit does this provide for rollback?**
@@ -258,9 +284,10 @@ Versioning allows multiple versions of the same model to coexist, such as `eps-a
 
 The model deployment script was integrated into the CI/CD workflow so that the configured model is deployed as part of the normal application deployment.
 
-![Assistant interface after deploying v1](RENDU-assets/evidence-21.png)
+<img src="RENDU-assets/evidence-21.png" alt="Assistant interface after deploying v1" width="600">
 
 *Figure 21. Assistant interface after deploying v1*
+
 ## 7. Evaluation 2 — Publishing v2 and rollback
 
 For this evaluation, I chose **Path B**, using the teacher-provided pre-trained model rather than training a new model in Colab.
@@ -279,9 +306,10 @@ Its SHA-256 checksum was:
 1c66c4ac937f76944c3869f77be4f8bb3ec16ecbe4d4655494d175ea97e9bc02
 ```
 
-![Uploading the v2 model to the S3 registry](RENDU-assets/evidence-22.png)
+<img src="RENDU-assets/evidence-22.png" alt="Uploading the v2 model to the S3 registry" width="600">
 
 *Figure 22. Uploading the v2 model to the S3 registry*
+
 Both versions were confirmed in the registry:
 
 ```text
@@ -289,22 +317,26 @@ eps-assistant/v1/model.gguf
 mon-assistant/v2/model.gguf
 ```
 
-![S3 listing showing both v1 and v2 model files](RENDU-assets/evidence-23.png)
+<img src="RENDU-assets/evidence-23.png" alt="S3 listing showing both v1 and v2 model files" width="600">
 
 *Figure 23. S3 listing showing both v1 and v2 model files*
+
 ### 7.2 Deploy v2 and roll back to v1
 
 The deployment configuration was updated to select `mon-assistant:v2`. The pipeline deployed v2 successfully. I then reran the earlier deployment to roll back to `eps-assistant:v1`. The rollback was quick because v1 was already installed in Ollama, so the script did not need to download it again.
 
-![Deployment verification for the selected model version](RENDU-assets/evidence-24.png)
+<img src="RENDU-assets/evidence-24.png" alt="Deployment verification for the selected model version" width="600">
 
 *Figure 24. Deployment verification for the selected model version*
-![Application interface showing v2](RENDU-assets/evidence-25.png)
+
+<img src="RENDU-assets/evidence-25.png" alt="Application interface showing v2" width="600">
 
 *Figure 25. Application interface showing v2*
-![Pipeline verification after returning to v1](RENDU-assets/evidence-26.png)
+
+<img src="RENDU-assets/evidence-26.png" alt="Pipeline verification after returning to v1" width="600">
 
 *Figure 26. Pipeline verification after returning to v1*
+
 ### 7.3 Main takeaway
 
 S3 stores the versioned model files, while `deploy/modele.env` identifies which version the pipeline should deploy. Updating that configuration and committing it triggers deployment. Keeping older model versions available makes rollback possible.
@@ -315,9 +347,10 @@ S3 stores the versioned model files, while `deploy/modele.env` identifies which 
 
 The original assistant interface was captured before making changes.
 
-![Assistant interface before customization](RENDU-assets/evidence-27.png)
+<img src="RENDU-assets/evidence-27.png" alt="Assistant interface before customization" width="600">
 
 *Figure 27. Assistant interface before customization*
+
 ### 8.2 Customize the interface
 
 The interface was personalized with the following changes:
@@ -332,12 +365,14 @@ The interface was personalized with the following changes:
 
 The first interface test failed because the test still expected the old title, `LLM Lab`. I updated the test to expect `Assistant de`, then the pipeline passed. The font change was also deployed successfully.
 
-![Initial failed test caused by the outdated page-title expectation](RENDU-assets/evidence-28.png)
+<img src="RENDU-assets/evidence-28.png" alt="Initial failed test caused by the outdated page-title expectation" width="600">
 
 *Figure 28. Initial failed test caused by the outdated page-title expectation*
-![Customized assistant interface after the changes](RENDU-assets/evidence-29.png)
+
+<img src="RENDU-assets/evidence-29.png" alt="Customized assistant interface after the changes" width="600">
 
 *Figure 29. Customized assistant interface after the changes*
+
 ### 8.3 Part 9 — Synthesis questions
 
 **1. Why is the model file not in the Git repository? What is there instead?**
@@ -381,14 +416,16 @@ The application was switched directly from the EC2 instance using the profile-sp
 
 **Answer generated with v1:**
 
-![Same tuition-fee question answered by eps-assistant:v1](RENDU-assets/evidence-30.png)
+<img src="RENDU-assets/evidence-30.png" alt="Same tuition-fee question answered by eps-assistant:v1" width="600">
 
 *Figure 30. Same tuition-fee question answered by eps-assistant:v1*
+
 **Answer generated with v2:**
 
-![Same tuition-fee question answered by mon-assistant:v2](RENDU-assets/evidence-31.png)
+<img src="RENDU-assets/evidence-31.png" alt="Same tuition-fee question answered by mon-assistant:v2" width="600">
 
 *Figure 31. Same tuition-fee question answered by mon-assistant:v2*
+
 ### 9.4 Direct switchover or switchover per commit?
 
 **1. Which model was in use after the last commit, and why?**
